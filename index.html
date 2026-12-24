@@ -1,0 +1,102 @@
+<!doctype html><html lang="tr"><meta charset=utf-8>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;color:#edf4f1;background:#14191e;font:13px -apple-system,sans-serif;user-select:none}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{font-size:15px;font-weight:650;margin-bottom:13px}
+#state{background:#30393f;color:#bcc8ce;font-size:11px;padding:5px 9px;border-radius:14px}
+#state.live{background:#183c32;color:#93e9be}
+section{background:linear-gradient(120deg,#233a38,#1c292d);border:1px solid #354e4a;padding:14px;border-radius:15px}
+label{font-size:12px;color:#b8c9c8}
+#move{color:#a5f4ca;font:600 31px ui-monospace,monospace;margin:5px 0;height:38px}
+#detail,#engine{font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#d3dedf;user-select:text}
+#status{font-size:12px;color:#bcc8cc;line-height:16px;height:36px;margin:11px 0 3px;overflow:auto;user-select:text}
+button,select{background:#2d373f;color:#f0f4f4;border:none;border-radius:9px;font:600 13px -apple-system,system-ui,sans-serif;cursor:pointer;height:34px;padding:0 11px}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.42;cursor:default}
+#pick{background:#98e6bb;color:#132922;flex:1}
+#pause{width:96px}
+#side,#autoSide{width:120px}
+#line{margin:10px 0 12px;padding-bottom:11px;border-bottom:1px solid #344047}
+#engine{color:#a5c5bf;max-width:192px}
+#engines{margin:10px 0}
+#engines button{flex:1;font-size:12px;padding:0 6px}
+#settings{width:100%;margin-top:7px}
+footer{color:#94a6af;font-size:11px;line-height:16px}
+[hidden]{display:none!important}
+#auto{width:100%;margin:8px 0 12px;color:#a9f6cc;border:1px solid #49735f;background:#1c332b}
+#auto.running{color:#ffd3c1;background:#572f28;border-color:#945844}
+#options select{font-size:12px;flex:1;min-width:0;padding:0 6px}
+#options{margin-top:7px}
+#risk{margin-top:10px;border-top:1px solid #405454;padding-top:9px;font-size:12px;position:relative}
+#threat{color:#b7c8ce}#threat.normal{color:#98e6bb}#threat.high{color:#ffd180}#threat.hot{color:#ff9c8b}
+#delay{font-variant-numeric:tabular-nums;color:#e7f1ef;font-size:11px}
+#why{height:16px;font-size:11px;color:#bdcccc;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:5px 0}
+#listToggle{font-size:11px;height:23px;padding:0 8px;background:#37494b;color:#e3eee7}
+#moveList{position:absolute;z-index:3;top:100%;left:-12px;right:-12px;background:#1e2a30;color:#e7f1ee;max-height:186px;overflow:auto;border:1px solid #57716f;border-radius:10px;padding:12px;white-space:pre-wrap;font:11px/15px ui-monospace,monospace;box-shadow:0 10px 30px #0008;margin:4px 0}
+#axRow{height:30px;margin:0 0 7px}
+#axState{font-size:12px}
+#axState.granted{color:#98e6bb}
+#axState.needed{color:#ffd180}
+#axSettings{font-size:12px;height:28px;padding:0 10px}
+#modes{display:flex;gap:3px;background:#202930;border-radius:10px;padding:3px;margin-bottom:8px}
+#modes button{flex:1;height:30px;font-size:12px;padding:0 4px;background:transparent;color:#a8babe}
+#modes #bullet{flex:1.25}
+#modes button.active{background:#415957;color:#d6fff0}
+#modes #bullet.active{background:#f2c879;color:#292317}
+#preferences{height:28px;margin:0 1px 8px}
+#think{font-size:11px;color:#a3b7ba;font-variant-numeric:tabular-nums}
+#riskToggle{padding:0;background:none;display:flex;align-items:center;gap:7px;font-size:12px;height:28px}
+#riskToggle i{width:32px;height:18px;display:flex;background:#42515a;border-radius:14px;align-items:center;padding:3px}
+#riskToggle i:after{content:"";background:white;border-radius:50%;width:12px;height:12px}
+#riskToggle.active i{background:#7adbab;justify-content:flex-end}
+#riskToggle.active i:after{background:#15372c}
+header{margin-bottom:8px}
+body{padding:13px 15px}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:5px}
+#modes button{height:26px}
+#modes #ultra.active,#modes #blitz.active{background:#f2c879;color:#292317}
+#extra{margin-top:7px;gap:5px}
+#extra button{font-size:12px;flex:1;height:28px;padding:0 5px}
+#extra #clearClock{flex:0 0 26px}
+#ponder.active{color:#9ff1c8;background:#234437}
+#metrics{color:#b2c9c6;font-size:11px;font-variant-numeric:tabular-nums;margin-top:5px;height:14px}
+#preferences{height:26px;margin-bottom:5px}
+section{padding:11px 14px}
+#line{margin:7px 0;padding-bottom:7px}
+#status{margin-top:8px}
+#risk{margin-top:7px;padding-top:7px}
+#auto{margin-bottom:6px}
+#axRow{margin-bottom:2px}
+#engines{margin:7px 0}
+#power{font-variant-numeric:tabular-nums}
+
+</style>
+<header><span style="font-size:13px;white-space:nowrap">ChessLab Vision</span> <button id="bench" style="font-size:11px;height:25px;padding:0 8px;color:#a5f4ca" onclick="send('elo')">Elo testi</button><span id=state>Bekliyor</span></header>
+<div id=modes role=group aria-label="Analiz hızı">
+<button id=ultra>Ultra</button><button id=bullet>1+0 Bullet</button><button id=blitz>Blitz</button>
+<button id=standard>Standart</button><button id=deep>Derin</button><button id=max>Maksimum</button>
+</div>
+<div class=row id=preferences><span id=think></span><button id=riskToggle role=switch aria-label="Tehdit puanı ve bekleme"><span id=riskLabel>Tehdit</span><i></i></button></div>
+<section>
+<label>Hamle önerisi</label>
+<div id=move>—</div><div id=detail>Konum bekleniyor</div>
+<div id=metrics>Analiz bekleniyor</div>
+<div id=risk><div class=row><b id=threat>Tehdit · —</b><span id=delay></span></div>
+<div id=why></div>
+<button id=listToggle disabled>Tüm hamleler</button>
+<pre id=moveList hidden></pre></div>
+</section>
+<div id=status>Oyunun açıkken tahtanın 8 × 8 karelik alanını seç. Kenarlıkları dışarıda bırak.</div>
+<div class=row><button id=pick>⌖ &nbsp; Tahtayı seç</button><button id=pause disabled>Duraklat</button></div>
+<div class=row id=extra><button id=pickClock disabled title="Tahtayı seçtikten sonra kendi saatinizin rakamlarını işaretleyin">Saat seç</button><button id=clearClock hidden aria-label="Saati kaldır">×</button><button id=ponder title="Rakibin beklenen hamlesini önceden analiz et">Ponder açık</button></div>
+<button hidden id=settings>Ekran kaydı ayarlarını aç</button>
+<div class=row id=line><label for=side>Hamle sırası</label><select id=side><option value=w>Beyaz</option><option value=b>Siyah</option></select></div>
+<div class=row><label for=autoSide>Otomatik oynanacak taraf</label><select id=autoSide><option value=w>Beyaz</option><option value=b>Siyah</option></select></div>
+<div class=row id=options>
+<select id=orientation aria-label="Tahta yönü"><option value=bottom>Beyaz altta</option><option value=top>Siyah altta</option></select>
+<select id=method aria-label="Hamle yöntemi"><option value=click>İki tıklama</option><option value=drag>Sürükleme</option></select>
+</div><button id=auto disabled>Beyazı otomatik oynat</button>
+<div class=row id=axRow><span id=axState>Erişilebilirlik kontrol ediliyor…</span><button hidden id=axSettings>Ayarları aç</button></div>
+<div class=row><label>Motor</label><span id=engine>Stockfish</span></div>
+<div class=row id=engines><button id=stock>Stockfish</button><button id=connect>Motoru bağla</button></div>
+<footer id=footer>ChessQ Lite · Yerel görüntü analizi<br><span id=power>Oyun ortasında sırayı kontrol et.</span></footer>
+<script>var exports={}</script><script src="chess.js"></script><script src="panel.js"></script></html>

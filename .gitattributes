@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.icns binary
+*.mp4 binary
+*.gif binary
+chess.js linguist-vendored -whitespace
+fixtures/** linguist-vendored
+benchpieces/** linguist-vendored
