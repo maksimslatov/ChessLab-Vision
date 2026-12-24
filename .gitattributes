@@ -4,6 +4,6 @@
 *.icns binary
 *.mp4 binary
 *.gif binary
-chess.js linguist-vendored -whitespace
-fixtures/** linguist-vendored
-benchpieces/** linguist-vendored
+vendor/chess.js linguist-vendored -whitespace
+tests/fixtures/** linguist-vendored
+src/python/benchpieces/** linguist-vendored

@@ -1,6 +1,6 @@
 # Ultra benchmark · 130 games
 
-[Replay the PGN](matches.pgn) · [Download the per-game CSV](results.csv) · [Check the archive](../../tools/check_archive.py)
+[Replay the PGN](matches.pgn) · [Download the per-game CSV](results.csv) · [Check the archive](../../scripts/check_archive.py)
 
 This run used the original Turkish build, Satranç Lab, on 24 December 2026. The PGN retains that name. The run was stopped after 65 complete opening pairs out of a planned 350. Each opening was played with both colors.
 
@@ -21,7 +21,7 @@ The score counts each draw as half a point. Across the five limited settings the
 The CSV uses level 0 for unrestricted play. White means the panel played White. The plies column counts half-moves after the opening. With the installed Python runtime, run the following from the repository root to replay all 14,029 half-moves and compare pairings, game headers and scores.
 
 ```sh
-"$HOME/Library/Application Support/ChessLabVision/runtime/bin/python" tools/check_archive.py
+"$HOME/Library/Application Support/ChessLabVision/runtime/bin/python" scripts/check_archive.py
 ```
 
-To collect another sample, select **Elo testi**, **Motor karşılaşması**, **Ultra**, **Tüm seviyeler** and **Tam seri**. This starts the 700-game schedule. A new run can differ because search timing and multithreaded engine decisions vary.
+To collect another sample, select **Elo test**, **Engine match**, **Ultra**, **All levels** and **Full series**. This starts the 700-game schedule. A new run can differ because search timing and multithreaded engine decisions vary.

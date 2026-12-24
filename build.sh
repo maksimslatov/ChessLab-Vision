@@ -6,12 +6,13 @@ work=$(mktemp -d .build/build.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 app="$work/ChessLab Vision.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp Info.plist "$app/Contents/"
-swiftc -target arm64-apple-macos15.2 main.swift Capture.swift Autoplay.swift Sharing.swift Clock.swift EloCenter.swift -o "$app/Contents/MacOS/Lab"
-cp -R licenses assets/ChessLab.icns benchpieces "$app/Contents/Resources/"
-cp index.html panel.js elo.html elo.js benchrun.py benchstats.py screenbench.py vision.py chess.js THIRD_PARTY.md README.md "$app/Contents/Resources/"
+cp src/macos/Info.plist "$app/Contents/"
+swiftc -target arm64-apple-macos15.2 src/macos/*.swift -o "$app/Contents/MacOS/Lab"
+cp -R licenses assets/ChessLab.icns src/python/benchpieces "$app/Contents/Resources/"
+cp src/ui/*.html src/ui/*.js src/python/*.py vendor/chess.js THIRD_PARTY.md README.md "$app/Contents/Resources/"
+sed -i "" "s|../../vendor/chess.js|chess.js|" "$app/Contents/Resources/index.html"
 if [[ "${LOCAL_SIGN:-0}" == 1 ]]; then
-  bash sign-local.sh "$app"
+  bash scripts/sign-local.sh "$app"
 else
   codesign --force --sign - "$app"
 fi

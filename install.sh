@@ -28,7 +28,7 @@ if (( ${#need[@]} )); then
   if [[ " ${need[*]} " == *" openssl@3 "* ]]; then export PATH="$(brew --prefix openssl@3)/bin:$PATH"; fi
 fi
 python3.11 -m venv "$runtime"
-"$runtime/bin/python" -m pip install --disable-pip-version-check --only-binary=mlx,mlx-metal,numpy,pillow -r requirements.txt
+"$runtime/bin/python" -m pip install --disable-pip-version-check --only-binary=mlx,mlx-metal,numpy,pillow -r src/python/requirements.txt
 "$runtime/bin/python" -c 'import chess,mlx.core,numpy,PIL'
 LOCAL_SIGN=1 bash build.sh
 stage="$(mktemp -d "$HOME/Applications/.ChessLab.XXXXXXXX")"

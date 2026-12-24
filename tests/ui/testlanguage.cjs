@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict'),vm=require('node:vm')
+const fields={},commands=[]
+const context=vm.createContext({
+ exports:require('../../vendor/chess.js'),window:{initialLanguage:'en',webkit:{messageHandlers:{engine:{postMessage:s=>commands.push(s)}}}},
+ document:{getElementById:id=>fields[id]??={value:'w'}},setTimeout,clearTimeout
+})
+vm.runInContext(require('./source.cjs'),context)
+const {receive,setLanguage}=context
+receive('access','off')
+assert.equal(fields.axState.textContent,'Accessibility disabled')
+receive('watch','Tahta okunuyor…')
+receive('open','Stockfish')
+receive('power','10|1 GB')
+receive('line','readyok')
+const game=new context.exports.Chess()
+for(const san of ['e4','e5','Bc4','Nc6','Qh5','Nf6'])game.move(san)
+const board=game.fen().split(' ')[0].replaceAll('/','').replace(/[1-8]/g,n=>'.'.repeat(+n))
+for(let i=0;i<2;i++)receive('vision',JSON.stringify({board,confidence:1}))
+receive('metrics','20|560|700|')
+receive('line','bestmove h5f7')
+assert.equal(fields.move.textContent,'h5 → f7')
+assert.equal(fields.detail.textContent,'White · Queen · Checkmate')
+assert.equal(fields.why.textContent,'Checkmate')
+assert.equal(fields.metrics.textContent,'Depth 20 · 560k nodes · 700 ms')
+assert.equal(fields.power.textContent,'10 threads · 1 GB')
+const history=[...commands]
+setLanguage('tr')
+assert.equal(fields.detail.textContent,'Beyaz · Vezir · Mat')
+assert.equal(fields.axState.textContent,'Erişilebilirlik kapalı')
+assert.equal(fields.why.textContent,'Mat')
+setLanguage('en')
+assert.equal(fields.auto.textContent,'Autoplay White')
+assert.equal(fields.threat.textContent,'Critical · 100/100')
+assert.deepEqual(commands,history)
+receive('halt','Tahta net okunamadı. Otomatik oyun durdu.')
+assert.equal(fields.status.textContent,'Unclear board. Autoplay stopped.')
+console.log('Panel language switching passed')

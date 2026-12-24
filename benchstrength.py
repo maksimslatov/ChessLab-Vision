@@ -1,1 +1,0 @@
-exec(open("bench.py").read().replace("for n in [1,4,8,10,6,2]:","for n,mb in [(10,256),(10,512),(10,1024),(12,1024),(12,512),(12,256)]:").replace("Hash value 256","Hash value {mb}").replace("print(n,'threads'","print(n,mb,'threads and MB'").replace("movetime 160","movetime 500"))

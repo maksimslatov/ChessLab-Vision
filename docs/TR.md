@@ -8,6 +8,18 @@ Apple Silicon işlemcili Mac, Xcode Komut Satırı Araçları ve Homebrew gereki
 
 Tahta okuma için ChessQ Lite v4 modelini ayrıca sağlamalısın. Uygulama önce `~/Library/Application Support/ChessLabVision/chessq-lite-v4.safetensors` dosyasına, sonra En Croissant uygulamasının vision klasörüne bakar. Modelin ticari olmayan kullanım koşullarını ve [bağımlılık bilgilerini](../THIRD_PARTY.md) incele. Model yoksa motor karşılaşmaları yine çalışır.
 
+## Dil seçimi
+
+Panelin veya Elo penceresinin sağ üstündeki **TR / EN** menüsünden dil seç. İki pencere birlikte güncellenir. Seçim sonraki açılışlarda korunur. İlk açılışta macOS’un tercih edilen dili Türkçeyse panel Türkçe, diğer durumlarda İngilizce açılır.
+
+## Projede yolunu bul
+
+- [src/macos](../src/macos) içinde ekran seçimi, izinler, saat, fare ve motor bağlantısı bulunur.
+- [src/ui](../src/ui) paneli ve Elo ekranını içerir. İngilizce metinler [en.js](../src/ui/en.js) dosyasındadır.
+- [src/python](../src/python) tahta görüntülerini okur, turnuvaları çalıştırır ve sonuçları hesaplar.
+- [tests](../tests) klasöründeki testler aynı ayrıma göre düzenlendi. [scripts](../scripts) kurulum ve doğrulama araçlarını içerir.
+- [Kod rehberi](../src/README.md) ekran görüntüsünün nasıl hamle önerisine dönüştüğünü adım adım gösterir.
+
 ## İlk kullanım
 
 Uygulama seçtiğin bölgeyi Mac’te inceler. İlk açılışta yalnızca hamle önerir. Otomatik oynatmayı kendi oyununda veya motor kullanımına açıkça izin verilen ortamlarda kullan.
@@ -42,7 +54,7 @@ Ponder açıkken panel kendi hamlesini doğruladıktan sonra Stockfish’in tahm
 
 Tehdit anahtarı hesaplamayı ve beklemeyi birlikte kapatır. Ultra, Bullet ve Blitz modlarında puanlar açılsa bile ek bekleme uygulanmaz. Tercihler mod başına saklanır. Mod veya tehdit ayarı değişirse otomatik oyun durur. Sırayı kontrol edip tekrar başlat.
 
-Varsayılan Stockfish en yüksek beceri düzeyinde, Elo sınırı kapalı, MultiPV 1, 1 GB önbellek ve en fazla 10 iş parçacığı ile çalışır. İsteğe bağlı Syzygy tablolarını indirmek için kurulumdan sonra proje klasöründe `"$HOME/Library/Application Support/ChessLabVision/runtime/bin/python" installtables.py` çalıştır. TB göstergesi aramada bir tablo eşleşmesi olduğunu belirtir. Harici motorların kendi güç ayarları korunur.
+Varsayılan Stockfish en yüksek beceri düzeyinde, Elo sınırı kapalı, MultiPV 1, 1 GB önbellek ve en fazla 10 iş parçacığı ile çalışır. İsteğe bağlı Syzygy tablolarını indirmek için kurulumdan sonra proje klasöründe `"$HOME/Library/Application Support/ChessLabVision/runtime/bin/python" scripts/installtables.py` çalıştır. TB göstergesi aramada bir tablo eşleşmesi olduğunu belirtir. Harici motorların kendi güç ayarları korunur.
 
 ## Tehdit puanı ve ek süre
 
@@ -83,4 +95,4 @@ Tam seri her mod için 700 maç içerir. Stockfish rakibinin 2000 ve 2400 ayarla
 
 Yerel performans tahmini sadece dereceli rakiplerle tamamlanan renk çiftlerinden hesaplanır. Galibiyet bir, beraberlik yarım puandır. En yüksek referans 3190 olduğundan daha yüksek tahminler modelin gözlenen aralık dışına uzatılmasıdır. %95 aralık çiftlerin bağımsız olduğunu varsayar. Açılışların benzerliğini ve rakip ayarlarının kalibrasyon hatasını kapsamaz. FIDE veya çevrimiçi platform derecesi olarak kullanma.
 
-**Klasörü aç** ile her maçtan sonra yenilenen Rapor.md, results.csv ve matches.pgn dosyalarına ulaşabilirsin. Tüm kayıtlar `~/Library/Application Support/ChessLabVision/Turnuvalar` içinde bulunur. Arşivdeki 130 maçlık örnek seri ayrı bir [rapor](../benchmarks/ultra-130/README.md) olarak sunulur.
+**Klasörü aç** ile her maçtan sonra yenilenen Türkçe Rapor.md, İngilizce Report.md, results.csv ve matches.pgn dosyalarına ulaşabilirsin. Tüm kayıtlar `~/Library/Application Support/ChessLabVision/Turnuvalar` içinde bulunur. Arşivdeki 130 maçlık örnek seri ayrı bir [rapor](../benchmarks/ultra-130/README.md) olarak sunulur.

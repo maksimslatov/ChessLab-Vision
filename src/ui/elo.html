@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8">
+<title>Elo testi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eff6f4;background:#11171b;font:13px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark;--g:#91edbd;--b:#8dacc2;--l:#ff9586;--dim:#a5b8bd}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+header{height:57px;border-bottom:1px solid #303b42;padding:0 22px;background:#171e23}
+h1{font-size:19px;letter-spacing:-.45px}h2{font-size:14px;margin:0}b{font-weight:600}small,p,label{color:var(--dim);font-size:12px;line-height:1.5}
+p{margin:7px 0 0}button,select{font:inherit;border:1px solid #38464e;background:#242e35;border-radius:8px;height:33px;color:inherit;padding:0 10px;cursor:pointer}
+button{font-weight:550}button:hover,select:hover{border-color:#68978d}button:disabled{opacity:.44;cursor:default}
+[hidden]{display:none!important}#runs{max-width:222px}#toggle{color:var(--g)}
+main{display:grid;grid-template-columns:226px minmax(0,1fr);gap:16px;padding:16px;max-width:1250px;margin:auto}
+article,aside{background:#1a2228;border:1px solid #303d44;border-radius:14px;padding:13px 16px}
+aside{align-self:start}label{display:block;margin-top:13px}label select{width:100%;margin-top:4px;font-size:13px;color:white}
+#start{width:100%;margin:13px 0 6px;background:var(--g);color:#10291e;border:none}
+hr{border:0;border-top:1px solid #354147;margin:12px 0}section{min-width:0;display:grid;gap:10px;align-content:start}
+#state{color:var(--g);font-size:12px}#title{font-size:16px}
+.track,.bar{background:#344047;display:flex;border-radius:5px;overflow:hidden;height:8px}
+.track{height:5px;margin:12px 0 8px}#fill,.win{background:var(--g)}.draw{background:var(--b)}.loss{background:var(--l)}
+#fill{transition:width .5s}#detail{overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:10px;margin:12px 0}
+.metrics div+div{border-left:1px solid #324248;padding-left:14px}.metrics strong{display:block;font-size:24px;letter-spacing:-.6px;margin-top:4px}
+#estimate,#wins{color:var(--g)}#losses{color:var(--l)}#draws{color:var(--b)}
+#warning,#error{color:#ffce94}#warning{position:fixed;left:20px;bottom:15px;padding:10px 14px;background:#403427;border:1px solid #8f714b;border-radius:9px;max-width:85%}
+#breakdown{width:100%;border-spacing:0;margin:9px 0 0;text-align:right}
+th{color:var(--dim);font-size:11px;font-weight:500}td,th{height:24px;padding:0 4px}td:first-child,th:first-child{text-align:left;padding-left:0}
+td:nth-child(2){width:35%;padding-right:12px}td:last-child{font-weight:600}#modeView{height:26px;font-size:12px}
+#recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}#recent span{font-size:11px;background:#263138;padding:5px 7px;border-radius:6px}
+#info{margin-top:9px}#empty{color:var(--dim)}
+@media(max-width:850px){main{grid-template-columns:196px minmax(0,1fr);gap:12px;padding:12px}article,aside{padding:13px}.metrics strong{font-size:20px}.metrics div+div{padding-left:10px}#runs{max-width:172px}}
+</style>
+<header><h1>ChessLab Vision <span style="color:#8aaba7;font-weight:400"> / Elo testi</span></h1>
+<nav><select id="runs" aria-label="Kayıtlı testler"></select><button id="folder" title="PGN, CSV ve raporu Finder’da aç">Klasörü aç</button><button id="toggle">Duraklat</button><select id="language" aria-label="Dil" title="Türkçe / English"><option value="tr">TR</option><option value="en">EN</option></select></nav></header>
+<main><aside>
+<h2>Yeni test</h2>
+<label>Test türü<select id="kind"><option value="engine">Motor karşılaşması</option><option value="screen">Görüntü simülasyonu</option></select></label>
+<label id="clock" hidden>Taraf başına süre<select id="seconds"><option value="60">1 + 0</option><option value="180">3 + 0</option><option value="600">10 + 0</option></select></label>
+<label>Oyun modu<select id="mode"><option value="ultra">Ultra</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="standard">Standart</option><option value="deep">Derin</option><option value="max">Maksimum</option><option value="all">Tüm modlar</option></select></label>
+<label>Stockfish rakibi<select id="level"><option value="all">Tüm seviyeler</option><option>2000</option><option>2400</option><option>2800</option><option>3000</option><option>3190</option><option value="0">Sınırsız</option></select></label>
+<label>Her rakip ve mod için<select id="size"><option value="2">2 maç</option><option value="10">10 maç</option><option value="50">50 maç</option><option value="full">Tam seri</option></select></label>
+<button id="start">Başlat</button>
+<small id="plan"></small>
+<hr><h2>Test koşulları</h2><p id="method"></p><p>Test, paneli kapatsan da sürer. Mac uykuya geçerse ilerleme bekler.</p>
+</aside>
+<section>
+<article id="empty" hidden>İlk testini başlatınca sonuçları burada görebilirsin.</article>
+<article id="progress">
+<div class="row"><h2 id="title"></h2><b id="state"></b></div>
+<div class="track"><div id="fill"></div></div>
+<div class="row"><small id="detail"></small><small id="eta"></small></div><p id="error" hidden></p>
+</article>
+<article id="results">
+<div class="row"><h2 id="caption">Performans</h2><select id="modeView" aria-label="Sonuç modu"></select></div>
+<div class="metrics">
+<div><small>Yerel Elo</small><strong id="estimate">—</strong></div>
+<div><small>Galibiyet</small><strong id="wins">0</strong></div>
+<div><small>Beraberlik</small><strong id="draws">0</strong></div>
+<div><small>Mağlubiyet</small><strong id="losses">0</strong></div>
+<div><small>Puan oranı</small><strong id="points">—</strong></div>
+</div>
+<small id="interval"></small>
+<hr>
+<h2>Rakiplere göre sonuçlar</h2>
+<table id="breakdown"><thead><tr><th>Stockfish</th><th></th><th>Maç</th><th>G</th><th>B</th><th>M</th><th>Puan</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="info"></p>
+<p>Yerel tahmin yalnızca dereceli rakiplerle ters renklerde tamamlanan çiftleri kapsar. FIDE ve çevrimiçi puanlarla doğrudan karşılaştırılamaz.</p>
+</article>
+<article id="history"><div class="row"><h2>Son maçlar</h2><small>En yeni solda · Tüm modlar</small></div><div id="recent"></div></article>
+</section></main>
+<div id="warning" role="status" hidden></div>
+<script src="en.js"></script><script src="i18n.js"></script>
+<script src="elo.js"></script></html>
